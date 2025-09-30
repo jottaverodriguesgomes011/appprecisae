@@ -1,0 +1,8 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+
+# You can add other files you want to ignore here
+# For example, .env files if they are not needed in the build
+.env*

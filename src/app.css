@@ -1,0 +1,22 @@
+/*
+ * Arquivo: src/App.css
+ * Este arquivo contém estilos globais para a sua aplicação.
+ * O componente de autenticação (AuthForm) usa Tailwind CSS para a maioria de seus estilos.
+ */
+
+/* Aplica box-sizing em todos os elementos para layout mais fácil */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Define a fonte e remove margens padrão do corpo */
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #f3f4f6; /* Cor de fundo para combinar com o formulário */
+}
+
+/* Garante que o elemento root da sua aplicação preencha a tela */
+#root {
+  min-height: 100vh;
+}

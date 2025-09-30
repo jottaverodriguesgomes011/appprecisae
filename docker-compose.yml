@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:13
+    container_name: precisae-db
+    restart: always
+    env_file: .env
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./server/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./server/Dockerfile
+    container_name: precisae-backend
+    restart: always
+    env_file: .env
+    ports:
+      - "3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+
+  frontend:
+    image: nginx:alpine
+    container_name: precisae-frontend
+    restart: always
+    ports:
+      - "5173:80" # Browser accesses on 5173
+    volumes:
+      - type: volume
+        source: frontend-dist
+        target: /usr/share/nginx/html
+        read_only: true
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf # Mount the nginx config
+    depends_on:
+      - builder
+      - backend
+
+  builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - frontend-dist:/app/dist
+
+volumes:
+  postgres_data:
+  frontend-dist:
